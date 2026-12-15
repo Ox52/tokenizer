@@ -6,46 +6,114 @@
   }
 
   body {
-    @apply grid place-items-center min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+    @apply min-w-[320px] min-h-screen relative m-0 bg-background text-foreground;
+    background: #161618;
+    color: #f5f5f6;
   }
 }
 
-/* cool Bun background animation 😎 */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.05;
-  background: url("./logo.svg");
-  background-size: 256px;
-  transform: rotate(-12deg) scale(1.35);
-  animation: slide 30s linear infinite;
+.eden-bg {
+  --card: oklch(0.13 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.98 0 0);
+  --primary-foreground: oklch(0.13 0 0);
+  --muted: oklch(0.2 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --border: oklch(0.28 0 0);
+  --input: oklch(0.28 0 0);
+  --ring: oklch(0.85 0 0);
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: #161618;
+  color: #f5f5f6;
+}
+
+.eden-glow {
+  --glow-a: 0.035;
+  position: absolute;
+  z-index: -2;
   pointer-events: none;
+  inset-inline: 0;
+  top: -6rem;
+  height: 42rem;
+  opacity: calc(var(--glow-a) * 0.75);
+  background-image: radial-gradient(80% 60% at 50% 0%, rgba(240, 243, 255, 1), rgba(240, 243, 255, 0.4) 38%, rgba(240, 243, 255, 0.12) 62%, transparent 80%);
 }
 
-@keyframes slide {
+.eden-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: min(1, calc(1.5 / (255 * var(--glow-a) * 0.75)));
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in, xor;
+  mask-composite: intersect;
+}
+
+.eden-horizon {
+  --hz-gap: clamp(3.25rem, 7vw, 6rem);
+  --hz-below: 280px;
+  --hz-size: clamp(1000px, 88vw, 1760px);
+  --hz-center: clamp(360px, calc(18vw + 150px), 520px);
+  position: absolute;
+  z-index: -1;
+  top: -720px;
+  bottom: calc(var(--hz-gap) * -1 - var(--hz-below));
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% calc(720px + var(--hz-center)), #1b1b1e calc(var(--hz-size) / 2), #0f0f11 calc(var(--hz-size) / 2 + 55vw));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hz-below) - 40px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hz-below) - 40px), transparent 100%);
+  animation: eden-horizon-fade 1.2s ease-out both;
+}
+
+.eden-orb {
+  position: absolute;
+  top: calc(720px + var(--hz-center) - var(--hz-size) / 2);
+  left: 50%;
+  width: var(--hz-size);
+  height: var(--hz-size);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #0e0e10 0, #0e0e10 70%, #18181b 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.42), 0 0 24px 4px rgba(255, 255, 255, 0.2), 0 0 110px 24px rgba(255, 255, 255, 0.03), inset 0 0 80px rgba(255, 255, 255, 0.05);
+  animation: eden-orb-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes eden-horizon-fade {
   from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 256px 224px;
+    opacity: 0;
   }
 }
 
-@keyframes spin {
+@keyframes eden-orb-rise {
   from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
+    opacity: 0;
+    transform: translateX(-50%) scale(0.7);
   }
 }
 
-@media (prefers-reduced-motion) {
-  *,
-  ::before,
-  ::after {
-    animation: none !important;
+@media (max-width: 767px) {
+  .eden-horizon {
+    --hz-size: 112vw;
+    --hz-center: calc(var(--hz-size) / 2 - 94px);
+    --hz-below: 300px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hz-below) + 100px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hz-below) + 100px), transparent 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eden-horizon,
+  .eden-orb {
+    animation: none;
   }
 }
